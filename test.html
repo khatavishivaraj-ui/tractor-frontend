@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <h3>Test register</h3>
+    <input id="name" placeholder="Name"><br>
+    <input id="mobile" placeholder="10-digit mobile"><br>
+    <input id="password" placeholder="Password (6+ chars)"><br>
+    <button onclick="register()">Register</button>
+    <button onclick="login()">Login</button>
+    <p id="result"></p>
+
+    <script>
+        async function register() {
+            const res = await fetch('http://localhost:5000/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('name').value,
+                    mobile: document.getElementById('mobile').value,
+                    password: document.getElementById('password').value
+                })
+            });
+            const data = await res.json();
+            document.getElementById('result').innerText = data.msg;
+        }
+
+        async function login() {
+            const res = await fetch('http://localhost:5000/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mobile: document.getElementById('mobile').value,
+                    password: document.getElementById('password').value
+                })
+            });
+            const data = await res.json();
+            document.getElementById('result').innerText =
+                data.token ? 'Login success! Welcome ' + data.name : data.msg;
+        }
+
+
+    </script>
+</body>
+
+</html>

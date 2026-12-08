@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book Service</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: #eef2fb;
+            color: #14213d;
+        }
+
+        header {
+            background: #072a70;
+            color: #fff;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 24px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        main {
+            padding: 16px 16px 100px;
+        }
+
+        .box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+        }
+
+        .lbl {
+            display: block;
+            font-weight: 600;
+            margin: 16px 0 6px;
+        }
+
+        .lbl:first-child {
+            margin-top: 0;
+        }
+
+        .field {
+            width: 100%;
+            height: 48px;
+            border: 1.5px solid #d5dcec;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 17px;
+            font-family: inherit;
+        }
+
+        textarea.field {
+            height: 100px;
+            padding: 10px 12px;
+            resize: vertical;
+        }
+
+        /* Service tiles */
+        .types {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .tile {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 56px;
+            padding: 10px 12px;
+            border: 1.5px solid #d5dcec;
+            border-radius: 10px;
+            background: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .tile input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tile .tick {
+            flex: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #b8c1d9;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .tile.on {
+            border-color: #0a3d9e;
+            background: #e3ecff;
+        }
+
+        .tile.on .tick {
+            background: #0a3d9e;
+            border-color: #0a3d9e;
+        }
+
+        .tile.on .tick::after {
+            content: "✓";
+        }
+
+        .voice {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .voice select {
+            flex: 1;
+            height: 44px;
+            border: 1.5px solid #d5dcec;
+            border-radius: 8px;
+            padding: 0 8px;
+            font-size: 16px;
+            background: #fff;
+        }
+
+        #mic {
+            height: 44px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #0a3d9e;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #mic.on {
+            background: #d8202b;
+        }
+
+        #voiceMsg {
+            margin: 6px 0 0;
+            font-size: 14px;
+            color: #5b6784;
+            min-height: 18px;
+        }
+
+        #book {
+            width: 100%;
+            height: 50px;
+            margin-top: 18px;
+            border: 0;
+            border-radius: 8px;
+            background: #d8202b;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #book:disabled {
+            opacity: .6;
+        }
+
+        #msg {
+            color: #c4161f;
+            margin: 10px 0 0;
+            min-height: 20px;
+        }
+
+        #done {
+            display: none;
+            text-align: center;
+        }
+
+        #done h2 {
+            margin: 0 0 8px;
+            color: #0b7a3b;
+        }
+
+        #orderNo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #072a70;
+            margin: 8px 0;
+        }
+
+        #done a {
+            display: block;
+            margin-top: 12px;
+            padding: 14px;
+            background: #0a3d9e;
+            color: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #d5dcec;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #0a3d9e;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="home.html">&larr;</a>
+        <h1>Book a service</h1>
+    </header>
+
+    <main>
+        <div class="box" id="formBox">
+            <label class="lbl" for="model">Tractor model *</label>
+            <input class="field" id="model" placeholder="e.g. New Holland 3630" autocomplete="off">
+
+
+
+            <span class="lbl">Select service (tap one or more) *</span>
+            <div class="types" id="types"></div>
+
+            <label class="lbl" for="problem">Other details (optional if you selected a service)</label>
+            <textarea class="field" id="problem" placeholder="e.g. Engine is making noise"></textarea>
+
+            <div class="voice" id="voiceRow">
+                <select id="lang">
+                    <option value="en-IN">English</option>
+                    <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+                </select>
+                <button id="mic" type="button">🎤 Speak</button>
+            </div>
+            <p id="voiceMsg">Type, or tap Speak and say the problem.</p>
+
+            <label class="lbl" for="date">Preferred date</label>
+            <input class="field" id="date" type="date">
+
+            <button id="book" type="button">Book service</button>
+            <p id="msg"></p>
+        </div>
+
+        <div class="box" id="done">
+            <h2>Service booked</h2>
+            <div>Your order number</div>
+            <div id="orderNo"></div>
+            <div>Save this number to track your tractor.</div>
+            <a id="trackLink" href="track.html">Track this order</a>
+        </div>
+    </main>
+
+    <nav>
+        <a href="home.html">🏠<br>Home</a>
+        <a href="help.html">❔<br>Help</a>
+        <a href="cart.html">🛒<br>Cart</a>
+        <a href="track.html">📍<br>Track</a>
+        <a href="account.html">👤<br>Account</a>
+    </nav>
+
+    <script>
+        var token = localStorage.getItem('token');
+        if (!token) location.href = 'index.html';
+
+        var SERVICES = [
+            'Oil change', 'Clutch plate work', 'Engine work', 'Hydraulic work',
+            'Turbo work', 'Power steering work', 'Gearbox work',
+            'Full engine work', 'Full modification work'
+        ];
+        var pre = new URLSearchParams(location.search).get('type');
+
+        // Build the service tiles
+        var typesBox = document.getElementById('types');
+        SERVICES.forEach(function (s, i) {
+            var tile = document.createElement('label');
+            tile.className = 'tile';
+            var cb = document.createElement('input');
+            cb.type = 'checkbox'; cb.value = s;
+            var tick = document.createElement('span'); tick.className = 'tick';
+            var name = document.createElement('span'); name.textContent = (i + 1) + '. ' + s;
+            tile.appendChild(cb); tile.appendChild(tick); tile.appendChild(name);
+            cb.addEventListener('change', function () { tile.classList.toggle('on', cb.checked); });
+            if (pre === s) { cb.checked = true; tile.classList.add('on'); }
+            typesBox.appendChild(tile);
+        });
+
+        // No past dates
+        var today = new Date();
+        today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+        document.getElementById('date').min = today.toISOString().slice(0, 10);
+
+        document.getElementById('book').onclick = function () {
+            var btn = this;
+            var msg = document.getElementById('msg');
+            var model = document.getElementById('model').value.trim();
+            var problem = document.getElementById('problem').value.trim();
+            var types = Array.prototype.map.call(
+                document.querySelectorAll('#types input:checked'),
+                function (c) { return c.value; }
+            );
+
+            msg.style.color = '#c4161f';
+            msg.textContent = '';
+            if (!model) { msg.textContent = 'Enter your tractor model.'; return; }
+            if (!types.length && !problem) { msg.textContent = 'Select a service or describe the problem.'; return; }
+
+            btn.disabled = true;
+            btn.textContent = 'Booking...';
+
+            var ctrl = new AbortController();
+            var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+
+            fetch('http://localhost:5000/api/orders/service', {
+                method: 'POST',
+                signal: ctrl.signal,
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({
+                    tractorModel: model,
+                    regNo: document.getElementById('reg').value,
+                    serviceTypes: types,
+                    problem: problem,
+                    preferredDate: document.getElementById('date').value
+                })
+            })
+                .then(function (r) {
+                    if (r.status === 401) { localStorage.clear(); location.href = 'index.html'; return null; }
+                    return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+                })
+                .then(function (x) {
+                    if (!x) return;
+                    if (!x.ok) { msg.textContent = x.d.msg || 'Booking failed.'; return; }
+                    document.getElementById('formBox').style.display = 'none';
+                    document.getElementById('done').style.display = 'block';
+                    document.getElementById('orderNo').textContent = x.d.orderNo;
+                    document.getElementById('trackLink').href = 'track.html?no=' + encodeURIComponent(x.d.orderNo);
+                })
+                .catch(function () { msg.textContent = 'Server did not respond. Check that the backend is running.'; })
+                .then(function () { clearTimeout(timer); btn.disabled = false; btn.textContent = 'Book service'; });
+        };
+
+        // ---------- Voice typing ----------
+        (function () {
+            var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            var row = document.getElementById('voiceRow');
+            var vmsg = document.getElementById('voiceMsg');
+            var mic = document.getElementById('mic');
+            var lang = document.getElementById('lang');
+            var box = document.getElementById('problem');
+
+            if (!SR) {
+                row.style.display = 'none';
+                vmsg.textContent = 'Voice typing is not supported in this browser. Please type, or open the site in Chrome.';
+                return;
+            }
+
+            var rec = new SR();
+            rec.continuous = true;
+            rec.interimResults = true;
+            var listening = false;
+            var base = '';
+
+            function setUI(on) {
+                listening = on;
+                mic.classList.toggle('on', on);
+                mic.textContent = on ? '⏹ Stop' : '🎤 Speak';
+                lang.disabled = on;
+            }
+
+            mic.onclick = function () {
+                if (listening) { rec.stop(); return; }
+                base = box.value.trim();
+                if (base) base += ' ';
+                rec.lang = lang.value;
+                try { rec.start(); } catch (e) { return; }
+                setUI(true);
+                vmsg.textContent = 'Listening... speak now.';
+            };
+
+            rec.onresult = function (e) {
+                var text = '';
+                for (var i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+                box.value = base + text;
+            };
+
+            rec.onerror = function (e) {
+                if (e.error === 'not-allowed' || e.error === 'service-not-allowed')
+                    vmsg.textContent = 'Microphone is blocked. Allow the microphone in your browser settings and try again.';
+                else if (e.error === 'no-speech')
+                    vmsg.textContent = 'Did not hear anything. Tap Speak and try again.';
+                else if (e.error === 'network')
+                    vmsg.textContent = 'Voice typing needs an internet connection.';
+                else if (e.error !== 'aborted')
+                    vmsg.textContent = 'Voice typing error: ' + e.error;
+            };
+
+            rec.onend = function () {
+                setUI(false);
+                if (vmsg.textContent === 'Listening... speak now.')
+                    vmsg.textContent = 'Done. You can edit the text or tap Speak to add more.';
+            };
+
+            box.addEventListener('keydown', function () { if (listening) rec.stop(); });
+        })();
+    </script>
+</body>
+
+</html>

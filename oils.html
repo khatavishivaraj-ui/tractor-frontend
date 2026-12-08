@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oils</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #eef2fb; color: #14213d; }
+    header { background: #072a70; color: #fff; padding: 16px; display: flex; align-items: center; gap: 12px; }
+    header a { color: #fff; text-decoration: none; font-size: 24px; }
+    header h1 { margin: 0; font-size: 20px; }
+    #products { padding: 16px 16px 110px; }
+    .item { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    .item h3 { margin: 0 0 4px; }
+    .item p { margin: 0 0 8px; color: #555; }
+    .item button { display: block; margin-top: 10px; padding: 10px 16px; border: 0; border-radius: 8px; background: #0a3d9e; color: #fff; font-size: 16px; cursor: pointer; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #d5dcec; }
+    nav a { text-decoration: none; color: #0a3d9e; font-size: 14px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="home.html">&larr;</a>
+    <h1>Oils</h1>
+  </header>
+
+  <div id="products">Loading...</div>
+
+  <nav>
+    <a href="home.html">🏠<br>Home</a>
+    <a href="help.html">❔<br>Help</a>
+    <a href="cart.html">🛒<br>Cart</a>
+    <a href="track.html">📍<br>Track</a>
+    <a href="account.html">👤<br>Account</a>
+  </nav>
+
+  <script>
+    var API = 'http://localhost:5000/api';
+    var CATEGORY = 'oils';
+
+    if (!localStorage.getItem('token')) location.href = 'index.html';
+
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem('cart') || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function addToCart(p) {
+      var cart = getCart();
+      var item = cart.find(function (i) { return i._id === p._id; });
+      if (item) item.qty++;
+      else cart.push({ _id: p._id, name: p.name, price: p.price, qty: 1 });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert(p.name + ' added to cart');
+    }
+
+    fetch(API + '/products?category=' + CATEGORY)
+      .then(function (r) { return r.json(); })
+      .then(function (list) {
+        var box = document.getElementById('products');
+        box.textContent = '';
+        if (!list.length) { box.textContent = 'No products found.'; return; }
+        list.forEach(function (p) {
+          var d = document.createElement('div');
+          d.className = 'item';
+          var h = document.createElement('h3');
+          h.textContent = p.name;
+          var desc = document.createElement('p');
+          desc.textContent = p.description || '';
+          var price = document.createElement('b');
+          price.textContent = '\u20B9' + p.price;
+          var btn = document.createElement('button');
+          btn.textContent = 'Add to cart';
+          btn.onclick = function () { addToCart(p); };
+          d.appendChild(h); d.appendChild(desc); d.appendChild(price); d.appendChild(btn);
+          box.appendChild(d);
+        });
+      })
+      .catch(function () {
+        document.getElementById('products').textContent = 'Cannot connect to the server.';
+      });
+  </script>
+</body>
+</html>

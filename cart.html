@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #eef2fb;
+      color: #14213d;
+    }
+
+    header {
+      background: #072a70;
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 24px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    main {
+      padding: 16px 16px 100px;
+    }
+
+    .box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #e3e8f4;
+    }
+
+    .item:last-child {
+      border-bottom: 0;
+    }
+
+    .info {
+      flex: 1;
+    }
+
+    .info b {
+      display: block;
+      font-size: 15px;
+    }
+
+    .info span {
+      color: #5b6784;
+      font-size: 14px;
+    }
+
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty button {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid #0a3d9e;
+      background: #fff;
+      color: #0a3d9e;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty span {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .rm {
+      border: 0;
+      background: none;
+      color: #c4161f;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 12px;
+      color: #072a70;
+    }
+
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1.5px solid #d5dcec;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .opt input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: #0a3d9e;
+      flex: none;
+    }
+
+    .opt.on {
+      border-color: #0a3d9e;
+      background: #e3ecff;
+    }
+
+    .opt b {
+      display: block;
+    }
+
+    .opt small {
+      color: #5b6784;
+    }
+
+    textarea {
+      width: 100%;
+      height: 90px;
+      border: 1.5px solid #d5dcec;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      resize: vertical;
+      margin-top: 4px;
+    }
+
+    #addrBox {
+      display: none;
+    }
+
+    #place {
+      width: 100%;
+      height: 50px;
+      border: 0;
+      border-radius: 8px;
+      background: #d8202b;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #place:disabled {
+      opacity: .6;
+    }
+
+    #msg {
+      color: #c4161f;
+      margin: 10px 0 0;
+      min-height: 20px;
+      font-weight: 600;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px 10px;
+      color: #5b6784;
+    }
+
+    .empty a,
+    #done a {
+      display: block;
+      margin-top: 14px;
+      padding: 14px;
+      background: #0a3d9e;
+      color: #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    #done {
+      display: none;
+      text-align: center;
+    }
+
+    #done h2 {
+      color: #0b7a3b;
+    }
+
+    #orderNo {
+      font-size: 28px;
+      font-weight: 800;
+      color: #072a70;
+      margin: 8px 0;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: #fff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #d5dcec;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #0a3d9e;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a href="home.html">&larr;</a>
+    <h1>My cart</h1>
+  </header>
+
+  <main>
+    <div id="cartView">
+      <div class="box" id="itemsBox"></div>
+
+      <div class="box" id="payBox">
+        <h2>How do you want to get it?</h2>
+        <label class="opt on" id="optGarage">
+          <input type="radio" name="pm" value="garage" checked>
+          <span><b>Pick up and pay at the garage</b><small>No delivery. Pay when you collect.</small></span>
+        </label>
+        <label class="opt" id="optCod">
+          <input type="radio" name="pm" value="cod">
+          <span><b>Cash on delivery</b><small>Pay in cash when it arrives.</small></span>
+        </label>
+        <div id="addrBox">
+          <textarea id="address" placeholder="Full delivery address with village, taluka and pincode"></textarea>
+        </div>
+        <button id="place" type="button">Place order</button>
+        <p id="msg"></p>
+      </div>
+    </div>
+
+    <div class="box" id="done">
+      <h2>Order placed</h2>
+      <div>Your order number</div>
+      <div id="orderNo"></div>
+      <div id="doneNote"></div>
+      <a id="trackLink" href="track.html">Track this order</a>
+      <a href="products.html" style="background:#5b6784">Continue shopping</a>
+    </div>
+  </main>
+
+  <nav>
+    <a href="home.html">🏠<br>Home</a>
+    <a href="help.html">❔<br>Help</a>
+    <a href="cart.html">🛒<br>Cart</a>
+    <a href="track.html">📍<br>Track</a>
+    <a href="account.html">👤<br>Account</a>
+  </nav>
+
+  <script>
+    var token = localStorage.getItem('token');
+    if (!token) location.href = 'index.html';
+
+    var cart = [];
+    try { cart = JSON.parse(localStorage.getItem('cart') || '[]'); } catch (e) { }
+    if (!Array.isArray(cart)) cart = [];
+
+    function save() { localStorage.setItem('cart', JSON.stringify(cart)); }
+
+    function render() {
+      var box = document.getElementById('itemsBox');
+      box.textContent = '';
+
+      if (!cart.length) {
+        document.getElementById('payBox').style.display = 'none';
+        var e = document.createElement('div');
+        e.className = 'empty';
+        e.appendChild(document.createTextNode('Your cart is empty.'));
+        var a = document.createElement('a');
+        a.href = 'products.html'; a.textContent = 'Shop products';
+        e.appendChild(a);
+        box.appendChild(e);
+        return;
+      }
+      document.getElementById('payBox').style.display = 'block';
+
+      var h = document.createElement('h2'); h.textContent = 'Items';
+      box.appendChild(h);
+
+      var total = 0;
+      cart.forEach(function (it, idx) {
+        total += it.price * it.qty;
+
+        var row = document.createElement('div'); row.className = 'item';
+
+        var info = document.createElement('div'); info.className = 'info';
+        var nm = document.createElement('b'); nm.textContent = it.name;
+        var pr = document.createElement('span'); pr.textContent = '₹' + it.price + ' each';
+        info.appendChild(nm); info.appendChild(pr);
+
+        var q = document.createElement('div'); q.className = 'qty';
+        var minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−';
+        var n = document.createElement('span'); n.textContent = it.qty;
+        var plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+';
+        minus.onclick = function () { if (it.qty > 1) { it.qty--; save(); render(); } };
+        plus.onclick = function () { if (it.qty < 100) { it.qty++; save(); render(); } };
+        q.appendChild(minus); q.appendChild(n); q.appendChild(plus);
+
+        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '🗑';
+        rm.onclick = function () { cart.splice(idx, 1); save(); render(); };
+
+        row.appendChild(info); row.appendChild(q); row.appendChild(rm);
+        box.appendChild(row);
+      });
+
+      var t = document.createElement('div'); t.className = 'total';
+      var l = document.createElement('span'); l.textContent = 'Total';
+      var v = document.createElement('span'); v.textContent = '₹' + total;
+      t.appendChild(l); t.appendChild(v);
+      box.appendChild(t);
+    }
+
+    // Payment option highlight + address box
+    function method() { return document.querySelector('input[name="pm"]:checked').value; }
+    document.querySelectorAll('input[name="pm"]').forEach(function (r) {
+      r.onchange = function () {
+        document.getElementById('optGarage').classList.toggle('on', method() === 'garage');
+        document.getElementById('optCod').classList.toggle('on', method() === 'cod');
+        document.getElementById('addrBox').style.display = method() === 'cod' ? 'block' : 'none';
+      };
+    });
+
+    document.getElementById('place').onclick = function () {
+      var btn = this;
+      var msg = document.getElementById('msg');
+      msg.textContent = '';
+      var pm = method();
+      var address = document.getElementById('address').value.trim();
+      if (pm === 'cod' && address.length < 10) { msg.textContent = 'Enter your full delivery address.'; return; }
+
+      btn.disabled = true; btn.textContent = 'Placing order...';
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+
+      fetch('http://localhost:5000/api/orders', {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({
+          items: cart.map(function (c) { return { _id: c._id, qty: c.qty }; }),
+          paymentMethod: pm,
+          address: address
+        })
+      })
+        .then(function (r) {
+          if (r.status === 401) { localStorage.clear(); location.href = 'index.html'; return null; }
+          return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+        })
+        .then(function (x) {
+          if (!x) return;
+          if (!x.ok) { msg.textContent = x.d.msg || 'Could not place the order.'; return; }
+          localStorage.removeItem('cart');
+          document.getElementById('cartView').style.display = 'none';
+          document.getElementById('done').style.display = 'block';
+          document.getElementById('orderNo').textContent = x.d.orderNo;
+          document.getElementById('doneNote').textContent = (pm === 'cod'
+            ? 'Total ₹' + x.d.total + '. Pay in cash on delivery.'
+            : 'Total ₹' + x.d.total + '. Pay at the garage when you collect.');
+          document.getElementById('trackLink').href = 'track.html?no=' + encodeURIComponent(x.d.orderNo);
+        })
+        .catch(function () { msg.textContent = 'Server did not respond. Check your internet and try again.'; })
+        .then(function () { clearTimeout(timer); btn.disabled = false; btn.textContent = 'Place order'; });
+    };
+
+    render();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Account</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: #eef2fb;
+            color: #14213d;
+        }
+
+        header {
+            background: #072a70;
+            color: #fff;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 24px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        main {
+            padding: 16px 16px 100px;
+        }
+
+        .box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #0a3d9e;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            flex: none;
+        }
+
+        #uname {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .order {
+            border: 1.5px solid #d5dcec;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .order .top {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+        }
+
+        .order .meta {
+            color: #5b6784;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #e3ecff;
+            color: #0a3d9e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        #empty {
+            color: #5b6784;
+        }
+
+        #logout {
+            width: 100%;
+            height: 48px;
+            border: 0;
+            border-radius: 8px;
+            background: #d8202b;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #d5dcec;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #0a3d9e;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="home.html">&larr;</a>
+        <h1>My account</h1>
+    </header>
+
+    <main>
+        <div class="box profile">
+            <div class="avatar" id="avatar">?</div>
+            <p id="uname">Loading...</p>
+        </div>
+
+        <div class="box">
+            <h2>My orders</h2>
+            <p id="empty">Loading orders...</p>
+            <div id="orders"></div>
+        </div>
+
+
+        <a id="adminLink" href="admin.html"
+            style="display:none;margin-bottom:14px;text-align:center;padding:14px;background:#0a3d9e;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Admin
+            panel</a>
+        <button id="logout" type="button">Log out</button>
+
+    </main>
+
+    <nav>
+        <a href="home.html">🏠<br>Home</a>
+        <a href="help.html">❔<br>Help</a>
+        <a href="cart.html">🛒<br>Cart</a>
+        <a href="track.html">📍<br>Track</a>
+        <a href="account.html">👤<br>Account</a>
+    </nav>
+
+    <script>
+        var token = localStorage.getItem('token');
+        if (!token) location.href = 'index.html';
+
+        var name = localStorage.getItem('name') || 'Customer';
+        document.getElementById('uname').textContent = name;
+        document.getElementById('avatar').textContent = name.charAt(0).toUpperCase();
+        if (localStorage.getItem('role') === 'admin') {
+            document.getElementById('adminLink').style.display = 'block';
+        }
+
+        // Log out
+        document.getElementById('logout').onclick = function () {
+            localStorage.clear();
+            location.href = 'index.html';
+        };
+
+        // Load my orders
+        fetch('http://localhost:5000/api/orders/mine', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        })
+            .then(function (r) {
+                if (r.status === 401) { localStorage.clear(); location.href = 'index.html'; return null; }
+                return r.json();
+            })
+            .then(function (orders) {
+                if (!orders) return;
+                var empty = document.getElementById('empty');
+                var list = document.getElementById('orders');
+
+                if (!orders.length) { empty.textContent = 'You have no orders yet.'; return; }
+                empty.style.display = 'none';
+
+                orders.forEach(function (o) {
+                    var div = document.createElement('div');
+                    div.className = 'order';
+
+                    var top = document.createElement('div');
+                    top.className = 'top';
+                    var no = document.createElement('span');
+                    no.textContent = o.orderNo;
+                    var total = document.createElement('span');
+                    total.textContent = '₹' + (o.total || 0);
+                    top.appendChild(no);
+                    top.appendChild(total);
+
+                    var meta = document.createElement('div');
+                    meta.className = 'meta';
+                    var type = o.type === 'service' ? 'Service booking' : 'Product order';
+                    meta.textContent = type + ' • ' + new Date(o.createdAt).toLocaleDateString('en-IN');
+
+                    var badge = document.createElement('span');
+                    badge.className = 'badge';
+                    badge.textContent = o.status;
+
+                    div.appendChild(top);
+                    div.appendChild(meta);
+
+                    if (o.type === 'service' && o.service && o.service.serviceTypes && o.service.serviceTypes.length) {
+                        var work = document.createElement('div');
+                        work.className = 'meta';
+                        work.textContent = o.service.serviceTypes.join(', ');
+                        div.appendChild(work);
+                    }
+
+                    div.appendChild(badge);
+
+                    // Tap an order to open it on the Track page
+                    div.onclick = function () {
+                        location.href = 'track.html?no=' + encodeURIComponent(o.orderNo);
+                    };
+                    list.appendChild(div);
+                });
+            })
+            .catch(function () {
+                document.getElementById('empty').textContent = 'Cannot connect to the server.';
+            });
+
+        // Show the Admin button only if the server says this user is an admin
+        fetch('http://localhost:5000/api/orders/all', {
+            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+        }).then(function (r) {
+            if (r.status === 200) document.getElementById('adminLink').style.display = 'block';
+        }).catch(function () { });
+    </script>
+
+</body>
+
+</html>

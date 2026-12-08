@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin - Orders</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: #eef2fb;
+            color: #14213d;
+        }
+
+        header {
+            background: #072a70;
+            color: #fff;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 24px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        main {
+            padding: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+        }
+
+        .tabs button {
+            flex: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1.5px solid #d5dcec;
+            background: #fff;
+            color: #0a3d9e;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .tabs button.on {
+            background: #0a3d9e;
+            color: #fff;
+            border-color: #0a3d9e;
+        }
+
+        .order {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #e3ecff;
+            color: #0a3d9e;
+            margin-left: 8px;
+        }
+
+        .meta {
+            color: #5b6784;
+            font-size: 14px;
+            margin: 6px 0;
+        }
+
+        .meta a {
+            color: #0a3d9e;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .line {
+            font-size: 15px;
+            margin: 4px 0;
+        }
+
+        .line b {
+            color: #072a70;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        select {
+            flex: 1;
+            height: 44px;
+            border: 1.5px solid #d5dcec;
+            border-radius: 8px;
+            padding: 0 8px;
+            font-size: 16px;
+            background: #fff;
+        }
+
+        button.save {
+            height: 44px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 8px;
+            background: #d8202b;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .ok {
+            font-size: 14px;
+            margin-top: 6px;
+            min-height: 18px;
+        }
+
+        #info {
+            color: #5b6784;
+        }
+
+        #err {
+            display: none;
+            background: #fff3f3;
+            border: 1.5px solid #c4161f;
+            color: #c4161f;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        #err a {
+            color: #0a3d9e;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="account.html">&larr;</a>
+        <h1>Admin: orders &amp; services</h1>
+    </header>
+
+    <main>
+        <div id="err"></div>
+        <div class="tabs" id="tabs">
+            <button data-f="all" class="on">All</button>
+            <button data-f="service">Services</button>
+            <button data-f="product">Products</button>
+        </div>
+        <p id="info">Loading orders...</p>
+        <div id="list"></div>
+    </main>
+    <style>
+        .adminBtns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .abtn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 56px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #0a3d9e;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+        }
+
+        .abtn:nth-child(2) {
+            background: #d8202b;
+        }
+
+        .abtn .num {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fff;
+            color: #072a70;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+    </style>
+
+    <div class="adminBtns">
+        <a href="admin-products.html" class="abtn"><span class="num">1</span> 📦 Products &amp; stock</a>
+        <a href="admin-messages.html" class="abtn"><span class="num">2</span> ✉ Customer messages</a>
+    </div>
+
+
+
+    <script>
+        var API = 'http://localhost:5000/api';
+        var token = localStorage.getItem('token');
+        if (!token) location.href = 'index.html';
+
+        var STATUSES = ['Order received', 'Tractor in garage', 'Work in progress', 'Ready for pickup'];
+        var ALL = [];
+        var filter = 'all';
+
+        function showError(text) {
+            var e = document.getElementById('err');
+            e.style.display = 'block';
+            e.textContent = text + ' ';
+            var a = document.createElement('a');
+            a.href = 'index.html';
+            a.textContent = 'Go to login';
+            a.onclick = function () { localStorage.clear(); };
+            e.appendChild(a);
+            document.getElementById('info').style.display = 'none';
+        }
+
+        function line(label, value) {
+            var d = document.createElement('div');
+            d.className = 'line';
+            var b = document.createElement('b');
+            b.textContent = label + ': ';
+            d.appendChild(b);
+            d.appendChild(document.createTextNode(value));
+            return d;
+        }
+
+        function card(o) {
+            var div = document.createElement('div');
+            div.className = 'order';
+
+            var top = document.createElement('div');
+            top.className = 'top';
+            var left = document.createElement('span');
+            left.textContent = o.orderNo;
+            var tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.textContent = o.type === 'service' ? 'Service' : 'Product';
+            left.appendChild(tag);
+            var tot = document.createElement('span');
+            tot.textContent = o.type === 'service' ? '' : '₹' + (o.total || 0);
+            top.appendChild(left); top.appendChild(tot);
+            div.appendChild(top);
+
+            var meta = document.createElement('div');
+            meta.className = 'meta';
+            var name = o.user ? o.user.name : 'Unknown customer';
+            meta.appendChild(document.createTextNode(name + ' • '));
+            if (o.user && o.user.mobile) {
+                var tel = document.createElement('a');
+                tel.href = 'tel:' + o.user.mobile;
+                tel.textContent = o.user.mobile;
+                meta.appendChild(tel);
+            }
+            meta.appendChild(document.createTextNode(' • ' + new Date(o.createdAt).toLocaleDateString('en-IN')));
+            div.appendChild(meta);
+
+            if (o.type === 'service' && o.service) {
+                var s = o.service;
+                div.appendChild(line('Tractor', s.tractorModel + (s.regNo ? ' (' + s.regNo + ')' : '')));
+                if (s.serviceTypes && s.serviceTypes.length) div.appendChild(line('Work', s.serviceTypes.join(', ')));
+                if (s.problem) div.appendChild(line('Problem', s.problem));
+                if (s.preferredDate) div.appendChild(line('Preferred date', new Date(s.preferredDate).toLocaleDateString('en-IN')));
+            } else if (o.items && o.items.length) {
+                div.appendChild(line('Items', o.items.map(function (i) { return i.product + ' x' + i.qty; }).join(', ')));
+                div.appendChild(line('Payment', o.paymentMethod === 'cod' ? 'Cash on delivery' : 'Pay at garage'));
+                if (o.address) div.appendChild(line('Address', o.address));
+            }
+
+            var row = document.createElement('div');
+            row.className = 'row';
+            var sel = document.createElement('select');
+            STATUSES.forEach(function (st) {
+                var op = document.createElement('option');
+                op.value = st; op.textContent = st;
+                if (st === o.status) op.selected = true;
+                sel.appendChild(op);
+            });
+            var btn = document.createElement('button');
+            btn.className = 'save'; btn.type = 'button'; btn.textContent = 'Save';
+            var ok = document.createElement('div');
+            ok.className = 'ok';
+
+            btn.onclick = function () {
+                ok.style.color = '#5b6784';
+                ok.textContent = 'Saving...';
+                fetch(API + '/orders/' + o._id + '/status', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ status: sel.value })
+                })
+                    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                    .then(function (x) {
+                        ok.style.color = x.ok ? '#0b7a3b' : '#c4161f';
+                        ok.textContent = x.ok ? 'Saved: ' + x.d.status : (x.d.msg || 'Failed');
+                        if (x.ok) o.status = x.d.status;
+                    })
+                    .catch(function () { ok.style.color = '#c4161f'; ok.textContent = 'Cannot connect to the server.'; });
+            };
+
+            row.appendChild(sel); row.appendChild(btn);
+            div.appendChild(row); div.appendChild(ok);
+            return div;
+        }
+
+        function render() {
+            var list = document.getElementById('list');
+            var info = document.getElementById('info');
+            list.textContent = '';
+            var shown = ALL.filter(function (o) { return filter === 'all' || o.type === filter; });
+            if (!shown.length) { info.style.display = 'block'; info.textContent = 'No orders here yet.'; return; }
+            info.style.display = 'none';
+            shown.forEach(function (o) { list.appendChild(card(o)); });
+        }
+
+        document.querySelectorAll('#tabs button').forEach(function (b) {
+            b.onclick = function () {
+                filter = b.dataset.f;
+                document.querySelectorAll('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+                render();
+            };
+        });
+
+        fetch(API + '/orders/all', { headers: { 'Authorization': 'Bearer ' + token } })
+            .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+            .then(function (x) {
+                if (x.status === 401) { showError('Login expired or invalid. Please log in again.'); return; }
+                if (x.status === 403) { showError('This account is not an admin. Run makeadmin.js, then log out and log in again.'); return; }
+                if (x.status !== 200) { showError((x.d && x.d.msg) || 'Server error ' + x.status); return; }
+                ALL = x.d;
+                render();
+            })
+            .catch(function () {
+                showError('Cannot connect to the server. Is the backend running (node server.js)?');
+            });
+    </script>
+</body>
+
+</html>

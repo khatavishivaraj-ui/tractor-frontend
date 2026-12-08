@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shri Gajanan New Holland Tractor Garage, Ainapur – Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+Kannada:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --blue: #0a3d9e;
+      --blue-deep: #072a70;
+      --red: #d8202b;
+      --yellow: #ffd91f;
+      --surface: #ffffff;
+      --ink: #14213d;
+      --muted: #5a6785;
+      --line: #d5dcec;
+      --field: #f3f6fc;
+      --ok: #0b7a3b;
+      --err: #c4161f;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --surface: #101a33;
+        --ink: #eef2fb;
+        --muted: #a3b0cf;
+        --line: #2a3a66;
+        --field: #0b1429;
+        --ok: #4cd488;
+        --err: #ff7a82
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --surface: #101a33;
+      --ink: #eef2fb;
+      --muted: #a3b0cf;
+      --line: #2a3a66;
+      --field: #0b1429;
+      --ok: #4cd488;
+      --err: #ff7a82
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", "Noto Sans Kannada", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--blue-deep);
+      min-height: 100vh;
+      line-height: 1.5
+    }
+
+    .kn {
+      font-family: "Noto Sans Kannada", "Source Sans 3", sans-serif
+    }
+
+    .banner {
+      background: var(--blue);
+      border-bottom: 6px solid var(--yellow)
+    }
+
+    .banner img {
+      display: block;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      height: auto
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      gap: 40px;
+      align-items: start
+    }
+
+    .intro {
+      color: #fff;
+      padding-top: 8px
+    }
+
+    .intro h1 {
+      font-family: "Barlow Semi Condensed", sans-serif;
+      font-weight: 700;
+      font-size: clamp(30px, 4.2vw, 46px);
+      line-height: 1.08;
+      margin: 0 0 14px;
+      letter-spacing: .2px
+    }
+
+    .intro p {
+      margin: 0 0 22px;
+      color: #c9d6f5;
+      font-size: 18px;
+      max-width: 46ch
+    }
+
+    .svc {
+      list-style: none;
+      margin: 0 0 26px;
+      padding: 0;
+      display: grid;
+      gap: 12px
+    }
+
+    .svc li {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-left: 5px solid var(--yellow);
+      background: rgba(255, 255, 255, .07);
+      border-radius: 0 8px 8px 0
+    }
+
+    .svc b {
+      display: block;
+      font-family: "Barlow Semi Condensed", sans-serif;
+      font-size: 20px;
+      font-weight: 600
+    }
+
+    .svc span {
+      color: #c9d6f5;
+      font-size: 16px
+    }
+
+    .call {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--yellow);
+      color: #14213d;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 18px
+    }
+
+    .call:hover {
+      background: #ffe55c
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+      overflow: hidden;
+      border-top: 6px solid var(--red)
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .tab {
+      appearance: none;
+      background: none;
+      border: 0;
+      border-bottom: 4px solid transparent;
+      margin-bottom: -1px;
+      padding: 16px 8px 12px;
+      cursor: pointer;
+      color: var(--muted);
+      font: 600 19px "Barlow Semi Condensed", sans-serif
+    }
+
+    .tab small {
+      display: block;
+      font: 400 14px "Noto Sans Kannada", sans-serif
+    }
+
+    .tab[aria-selected="true"] {
+      color: var(--blue);
+      border-bottom-color: var(--red)
+    }
+
+    :root[data-theme="dark"] .tab[aria-selected="true"] {
+      color: #fff
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .tab[aria-selected="true"] {
+        color: #fff
+      }
+    }
+
+    .panel {
+      padding: 26px 26px 28px
+    }
+
+    .panel[hidden] {
+      display: none
+    }
+
+    .panel h2 {
+      margin: 0 0 4px;
+      font: 700 26px "Barlow Semi Condensed", sans-serif
+    }
+
+    .sub {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 16px
+    }
+
+    .f {
+      margin-bottom: 16px
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 6px
+    }
+
+    label .kn {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 14px;
+      margin-left: 6px
+    }
+
+    .in {
+      position: relative
+    }
+
+    input,
+    select {
+      width: 100%;
+      height: 50px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      background: var(--field);
+      color: var(--ink);
+      padding: 0 14px;
+      font: 400 17px "Source Sans 3", sans-serif
+    }
+
+    input::placeholder {
+      color: var(--muted);
+      opacity: .8
+    }
+
+    input:focus,
+    select:focus,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 2px;
+      border-color: var(--blue)
+    }
+
+    .f.bad input {
+      border-color: var(--err)
+    }
+
+    .msg {
+      color: var(--err);
+      font-size: 14px;
+      min-height: 0;
+      margin-top: 4px
+    }
+
+    .pw input {
+      padding-right: 70px
+    }
+
+    .eye {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border: 0;
+      background: none;
+      color: var(--blue);
+      font: 600 14px "Source Sans 3", sans-serif;
+      cursor: pointer
+    }
+
+    :root[data-theme="dark"] .eye {
+      color: var(--yellow)
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .eye {
+        color: var(--yellow)
+      }
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 0 20px;
+      font-size: 15px
+    }
+
+    .row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-weight: 400
+    }
+
+    .row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--blue)
+    }
+
+    .btn {
+      width: 100%;
+      height: 52px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--red);
+      color: #fff;
+      font: 700 20px "Barlow Semi Condensed", sans-serif;
+      letter-spacing: .4px;
+      cursor: pointer;
+      transition: background .15s
+    }
+
+    .btn:hover {
+      background: #b8161f
+    }
+
+    .btn:disabled {
+      opacity: .6;
+      cursor: wait
+    }
+
+    .alt {
+      margin: 16px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px
+    }
+
+    .alt button {
+      background: none;
+      border: 0;
+      color: var(--blue);
+      font: 600 15px "Source Sans 3", sans-serif;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 2px
+    }
+
+    :root[data-theme="dark"] .alt button {
+      color: var(--yellow)
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .alt button {
+        color: var(--yellow)
+      }
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .note {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      display: none
+    }
+
+    .note.show {
+      display: block
+    }
+
+    .note.ok {
+      background: rgba(11, 122, 59, .12);
+      color: var(--ok);
+      border: 1px solid var(--ok)
+    }
+
+    .note.er {
+      background: rgba(196, 22, 31, .1);
+      color: var(--err);
+      border: 1px solid var(--err)
+    }
+
+    .welcome {
+      text-align: center;
+      padding: 36px 26px
+    }
+
+    .welcome .badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: #14213d;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      font: 700 28px "Barlow Semi Condensed", sans-serif
+    }
+
+    .welcome p {
+      color: var(--muted);
+      margin: 6px 0 22px
+    }
+
+    .foot {
+      color: #9fb2e3;
+      text-align: center;
+      font-size: 14px;
+      padding: 0 20px 28px
+    }
+
+    @media (max-width:900px) {
+      .wrap {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding-top: 24px
+      }
+
+      .intro {
+        order: 2
+      }
+
+      .card {
+        order: 1
+      }
+    }
+
+    @media (max-width:420px) {
+      .two {
+        grid-template-columns: 1fr
+      }
+
+      .panel {
+        padding: 22px 18px
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="banner"><img src="images\1000161791.jpg"
+      alt="Shri Gajanan Tractor Garage, Ainapur : New Holland specialist and service point" width="1600" height="422">
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Shri Gajanan New Holland Tractor Garage, Ainapur</h1>
+      <p>Sign in to book tractor service, track repairs and order parts from your trusted New Holland specialist.</p>
+      <ul class="svc">
+        <li>
+          <div><b>Tractor engine repair <span class="kn" style="font-weight:400">· ಟ್ರ್ಯಾಕ್ಟರ್ ಇಂಜಿನ್
+                ರಿಪೇರಿ</span></b><span>Complete engine overhaul and repair done at our garage.</span></div>
+        </li>
+        <li>
+          <div><b>New Holland specialist</b><span>Trusted New Holland tractor service and spare parts.
+              Independent garage
+            </span>
+          </div>
+        </li>
+        <li>
+          <div><b>Service point</b><span>Regular servicing, fault checks and genuine spare parts.</span></div>
+        </li>
+      </ul>
+      <a class="call" href="tel:+916360898781">Call 63608 98781</a>
+    </section>
+
+    <section class="card" aria-label="Account">
+      <div class="tabs" role="tablist">
+
+        <button class="tab" role="tab" id="t-login" aria-selected="true" aria-controls="p-login">Login<small
+            class="kn">ಲಾಗಿನ್</small></button>
+      </div>
+
+
+
+      <div class="panel" id="p-reg" role="tabpanel" aria-labelledby="t-reg" hidden>
+        <h2>Create your account</h2>
+        <p class="sub">It takes a minute. Use the mobile number we can call you on.</p>
+        <div class="note" id="n-reg" role="status"></div>
+        <form id="f-reg" novalidate>
+          <div class="f"><label for="r-name">Full name<span class="kn">ಪೂರ್ಣ ಹೆಸರು</span></label>
+            <input id="r-name" autocomplete="name" placeholder="e.g. Ramu Katavi">
+            <div class="msg"></div>
+          </div>
+          <div class="f"><label for="r-mob">Mobile number<span class="kn">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</span></label>
+            <input id="r-mob" inputmode="numeric" autocomplete="tel-national" maxlength="10"
+              placeholder="10-digit mobile number">
+            <div class="msg"></div>
+          </div>
+          <div class="two">
+            <div class="f"><label for="r-vil">Village<span class="kn">ಗ್ರಾಮ</span></label>
+              <input id="r-vil" autocomplete="address-level2" placeholder="Village / town">
+              <div class="msg"></div>
+            </div>
+            <div class="f"><label for="r-mod">Tractor model</label>
+              <select id="r-mod">
+                <option value="">Select (optional)</option>
+                <option>New Holland 3230</option>
+                <option>New Holland 3630</option>
+                <option>New Holland 5500</option>
+                <option>New Holland 5620</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="f"><label for="r-pw">Password<span class="kn">ಪಾಸ್‌ವರ್ಡ್</span></label>
+            <div class="in pw"><input id="r-pw" type="password" autocomplete="new-password"
+                placeholder="At least 6 characters"><button type="button" class="eye" data-for="r-pw">Show</button>
+            </div>
+            <div class="msg"></div>
+          </div>
+          <div class="f"><label for="r-pw2">Confirm password</label>
+            <input id="r-pw2" type="password" autocomplete="new-password" placeholder="Type the password again">
+            <div class="msg"></div>
+          </div>
+          <button class="btn" type="submit">Create account</button>
+        </form>
+        <p class="alt">Already registered? <button type="button" data-go="login">Log in</button></p>
+      </div>
+
+      <div class="panel" id="p-login" role="tabpanel" aria-labelledby="t-login">
+        <h2>Welcome back</h2>
+        <p class="sub">Log in with your mobile number.</p>
+        <div class="note" id="n-login" role="status"></div>
+        <form id="f-login" novalidate>
+          <div class="f"><label for="l-mob">Mobile number<span class="kn">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</span></label>
+            <input id="l-mob" inputmode="numeric" autocomplete="username" maxlength="10"
+              placeholder="10-digit mobile number">
+            <div class="msg"></div>
+          </div>
+          <div class="f"><label for="l-pw">Password<span class="kn">ಪಾಸ್‌ವರ್ಡ್</span></label>
+            <div class="in pw"><input id="l-pw" type="password" autocomplete="current-password"
+                placeholder="Enter your password"><button type="button" class="eye" data-for="l-pw">Show</button></div>
+            <div class="msg"></div>
+          </div>
+          <div class="row"><label><input type="checkbox" id="l-rem"> Keep me logged in</label></div>
+          <button class="btn" type="submit">Log in</button>
+        </form>
+        <p class="alt">New customer? <button type="button" data-go="reg">Create an account</button></p>
+      </div>
+
+      <div class="panel welcome" id="p-home" hidden>
+        <div class="badge" id="w-ini">G</div>
+        <h2 id="w-name">Welcome</h2>
+        <p>You are logged in. Service booking, repair tracking and parts ordering will appear here next.</p>
+        <button class="btn" id="logout" type="button">Log out</button>
+      </div>
+    </section>
+  </main>
+  <p class="foot">© Shri Gajanan New Holland Tractor Garage, Ainapur</p>
+
+  <script>
+    (function () {
+      var $ = function (s, r) { return (r || document).querySelector(s) };
+      var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)) };
+      var mem = {}; // fallback if storage is unavailable
+      function get(k) { try { return localStorage.getItem(k) } catch (e) { return mem[k] || null } }
+      function set(k, v) { try { localStorage.setItem(k, v) } catch (e) { mem[k] = v } }
+      function del(k) { try { localStorage.removeItem(k) } catch (e) { delete mem[k] } }
+      function users() { try { return JSON.parse(get('sg_users') || '{}') } catch (e) { return {} } }
+      function hash(s) {
+        if (window.crypto && crypto.subtle) {
+          return crypto.subtle.digest('SHA-256', new TextEncoder().encode('sg|' + s)).then(function (b) {
+            return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2) }).join('')
+          });
+        }
+        return Promise.resolve('p|' + s);
+      }
+      var panels = { login: $('#p-login'), reg: $('#p-reg'), home: $('#p-home') };
+      var tabs = { login: $('#t-login') };
+      function show(name) {
+        Object.keys(panels).forEach(function (k) { panels[k].hidden = (k !== name) });
+        $('.tabs').hidden = (name === 'home');
+        Object.keys(tabs).forEach(function (k) { var on = (k === name); tabs[k].setAttribute('aria-selected', on); tabs[k].tabIndex = on ? 0 : -1 });
+      }
+      $$('.tab').forEach(function (t) { t.addEventListener('click', function () { show(t.id === 't-reg' ? 'reg' : 'login') }) });
+      $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-go')) }) });
+      $$('.eye').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = document.getElementById(b.getAttribute('data-for')), h = i.type === 'password';
+          i.type = h ? 'text' : 'password'; b.textContent = h ? 'Hide' : 'Show'
+        })
+      });
+      $$('input[inputmode="numeric"]').forEach(function (i) { i.addEventListener('input', function () { i.value = i.value.replace(/\D/g, '') }) });
+
+      function err(input, text) { var f = input.closest('.f'); f.classList.toggle('bad', !!text); $('.msg', f).textContent = text || ''; return !text }
+      function note(id, type, text) { var n = $(id); n.className = 'note show ' + type; n.textContent = text }
+      function clearNote(id) { $(id).className = 'note' }
+      function checkMob(i) { return err(i, /^[6-9]\d{9}$/.test(i.value) ? '' : 'Enter a valid 10-digit mobile number.') }
+
+      function enter(u) {
+        $('#w-name').textContent = 'Welcome, ' + u.name.split(' ')[0];
+        $('#w-ini').textContent = u.name.charAt(0).toUpperCase();
+        show('home');
+      }
+      $('#f-login').addEventListener('submit', function (e) {
+        e.preventDefault(); clearNote('#n-login');
+        var m = $('#l-mob'), p = $('#l-pw');
+        if (![checkMob(m), err(p, p.value ? '' : 'Enter your password.')].every(Boolean)) return;
+
+        var btn = $('#f-login .btn');
+        btn.disabled = true;
+
+        fetch('http://localhost:5000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mobile: m.value, password: p.value })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            if (!x.ok) { note('#n-login', 'er', x.d.msg || 'Login failed.'); return; }
+            set('token', x.d.token);
+            set('name', x.d.name);
+            location.href = 'home.html';
+          })
+          .catch(function () {
+            note('#n-login', 'er', 'Cannot connect to the server. Please try again.');
+          })
+          .then(function () { btn.disabled = false; });
+      });
+      $('#f-reg').addEventListener('submit', function (e) {
+        e.preventDefault(); clearNote('#n-reg');
+        var n = $('#r-name'), m = $('#r-mob'), v = $('#r-vil'), p = $('#r-pw'), p2 = $('#r-pw2');
+        var ok = [err(n, n.value.trim().length >= 2 ? '' : 'Enter your full name.'), checkMob(m),
+        err(v, v.value.trim() ? '' : 'Enter your village or town.'),
+        err(p, p.value.length >= 6 ? '' : 'Password must be at least 6 characters.'),
+        err(p2, p2.value === p.value ? '' : 'Passwords do not match.')].every(Boolean);
+        if (!ok) return;
+
+        var btn = $('#f-reg .btn');
+        btn.disabled = true;
+
+        fetch('http://localhost:5000/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: n.value.trim(),
+            mobile: m.value,
+            password: p.value,
+            village: v.value.trim(),
+            tractorModel: $('#r-mod').value
+          })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            if (!x.ok) { note('#n-reg', 'er', x.d.msg || 'Could not create account.'); return; }
+            var mob = m.value;
+            $('#f-reg').reset(); show('login');
+            $('#l-mob').value = mob;
+            note('#n-login', 'ok', 'Account created. Log in to continue.');
+            $('#l-pw').focus();
+          })
+          .catch(function () {
+            note('#n-reg', 'er', 'Cannot connect to the server. Please try again.');
+          })
+          .then(function () { btn.disabled = false; });
+      });
+      $('#logout').addEventListener('click', function () { del('token'); del('name'); show('login'); clearNote('#n-login'); });
+    })();
+  </script>
+  <p style="text-align:center;font-size:12px;color:#5b6784;margin:20px 0 90px;">
+    Independent garage. New Holland is a trademark of its owner.
+  </p>
+</body>
+
+</html>

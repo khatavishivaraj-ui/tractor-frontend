@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin - Products</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: #eef2fb;
+            color: #14213d;
+        }
+
+        header {
+            background: #072a70;
+            color: #fff;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 24px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        main {
+            padding: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .grid .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #5b6784;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 42px;
+            border: 1.5px solid #d5dcec;
+            border-radius: 8px;
+            padding: 0 10px;
+            font-size: 16px;
+            background: #fff;
+        }
+
+        .btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btns button {
+            flex: 1;
+            height: 42px;
+            border: 0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .save {
+            background: #0b7a3b;
+        }
+
+        .del {
+            background: #d8202b;
+        }
+
+        .cancel {
+            background: #5b6784;
+        }
+
+        .msg {
+            margin-top: 8px;
+            min-height: 18px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        #err {
+            display: none;
+            background: #fff3f3;
+            border: 1.5px solid #c4161f;
+            color: #c4161f;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        #info {
+            color: #5b6784;
+        }
+
+        .low {
+            color: #c4161f;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="admin.html">&larr;</a>
+        <h1>Admin: products &amp; stock</h1>
+    </header>
+
+    <main>
+        <div id="err"></div>
+
+        <div class="box">
+            <h2>Add a new product</h2>
+            <div id="addForm"></div>
+        </div>
+
+        <h2 style="margin:6px 0 10px">All products</h2>
+        <p id="info">Loading products...</p>
+        <div id="list"></div>
+    </main>
+
+    <script>
+        var API = 'http://localhost:5000/api';
+        var token = localStorage.getItem('token');
+        if (!token) location.href = 'index.html';
+
+        function showError(t) {
+            var e = document.getElementById('err');
+            e.style.display = 'block'; e.textContent = t;
+            document.getElementById('info').style.display = 'none';
+        }
+
+        function field(labelText, el, full) {
+            var w = document.createElement('div');
+            if (full) w.className = 'full';
+            var l = document.createElement('label'); l.textContent = labelText;
+            w.appendChild(l); w.appendChild(el);
+            return w;
+        }
+        function input(type, value, ph) {
+            var i = document.createElement('input');
+            i.type = type; i.value = value == null ? '' : value;
+            if (ph) i.placeholder = ph;
+            if (type === 'number') { i.min = '0'; i.inputMode = 'numeric'; }
+            return i;
+        }
+        function categorySelect(value) {
+            var s = document.createElement('select');
+            [['parts', 'Spare parts'], ['oils', 'Oils'], ['battery', 'Battery']].forEach(function (c) {
+                var o = document.createElement('option');
+                o.value = c[0]; o.textContent = c[1];
+                if (c[0] === value) o.selected = true;
+                s.appendChild(o);
+            });
+            return s;
+        }
+
+        // Builds the form used for both "add" and "edit"
+        function buildForm(p) {
+            var f = {
+                name: input('text', p && p.name, 'Product name'),
+                category: categorySelect(p && p.category),
+                price: input('number', p ? p.price : '', 'Price in ₹'),
+                stock: input('number', p ? p.stock : '', 'Stock'),
+                description: input('text', p && p.description, 'Short description'),
+                image: input('text', p && p.image, 'Image link (optional)')
+            };
+            var grid = document.createElement('div');
+            grid.className = 'grid';
+            grid.appendChild(field('Name', f.name, true));
+            grid.appendChild(field('Category', f.category));
+            grid.appendChild(field('Price (₹)', f.price));
+            grid.appendChild(field('Stock (quantity)', f.stock));
+            grid.appendChild(field('Description', f.description, true));
+            grid.appendChild(field('Image link (optional)', f.image, true));
+            return { f: f, grid: grid };
+        }
+
+        function values(f) {
+            return {
+                name: f.name.value, category: f.category.value, price: f.price.value,
+                stock: f.stock.value, description: f.description.value, image: f.image.value
+            };
+        }
+
+        function call(method, path, body) {
+            return fetch(API + path, {
+                method: method,
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: body ? JSON.stringify(body) : undefined
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); });
+        }
+
+        // ---- Add form ----
+        (function () {
+            var wrap = document.getElementById('addForm');
+            var b = buildForm(null);
+            var msg = document.createElement('div'); msg.className = 'msg';
+            var btns = document.createElement('div'); btns.className = 'btns';
+            var add = document.createElement('button'); add.type = 'button'; add.className = 'save'; add.textContent = 'Add product';
+            btns.appendChild(add);
+            wrap.appendChild(b.grid); wrap.appendChild(btns); wrap.appendChild(msg);
+
+            add.onclick = function () {
+                msg.style.color = '#5b6784'; msg.textContent = 'Saving...';
+                call('POST', '/products', values(b.f)).then(function (x) {
+                    if (x.ok) {
+                        msg.style.color = '#0b7a3b'; msg.textContent = 'Added: ' + x.d.name;
+                        b.f.name.value = ''; b.f.price.value = ''; b.f.stock.value = '';
+                        b.f.description.value = ''; b.f.image.value = '';
+                        load();
+                    } else { msg.style.color = '#c4161f'; msg.textContent = x.d.msg || 'Failed'; }
+                }).catch(function () { msg.style.color = '#c4161f'; msg.textContent = 'Cannot connect to the server.'; });
+            };
+        })();
+
+        // ---- Product card (edit / delete) ----
+        function card(p) {
+            var div = document.createElement('div');
+            div.className = 'box';
+            var b = buildForm(p);
+            var msg = document.createElement('div'); msg.className = 'msg';
+
+            if (p.stock <= 5) {
+                var low = document.createElement('div');
+                low.className = 'low';
+                low.textContent = p.stock === 0 ? 'Out of stock' : 'Low stock: ' + p.stock + ' left';
+                div.appendChild(low);
+            }
+
+            var btns = document.createElement('div'); btns.className = 'btns';
+            var save = document.createElement('button'); save.type = 'button'; save.className = 'save'; save.textContent = 'Save changes';
+            var del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = 'Delete';
+            btns.appendChild(save); btns.appendChild(del);
+
+            save.onclick = function () {
+                msg.style.color = '#5b6784'; msg.textContent = 'Saving...';
+                call('PUT', '/products/' + p._id, values(b.f)).then(function (x) {
+                    if (x.ok) { msg.style.color = '#0b7a3b'; msg.textContent = 'Saved'; }
+                    else { msg.style.color = '#c4161f'; msg.textContent = x.d.msg || 'Failed'; }
+                }).catch(function () { msg.style.color = '#c4161f'; msg.textContent = 'Cannot connect to the server.'; });
+            };
+
+            del.onclick = function () {
+                if (!window.confirm('Delete "' + p.name + '"? This cannot be undone.')) return;
+                call('DELETE', '/products/' + p._id).then(function (x) {
+                    if (x.ok) div.remove();
+                    else { msg.style.color = '#c4161f'; msg.textContent = x.d.msg || 'Failed'; }
+                }).catch(function () { msg.style.color = '#c4161f'; msg.textContent = 'Cannot connect to the server.'; });
+            };
+
+            div.appendChild(b.grid); div.appendChild(btns); div.appendChild(msg);
+            return div;
+        }
+
+        function load() {
+            // Check admin first (the product list itself is public)
+            call('GET', '/orders/all').then(function (x) {
+                if (x.status === 401) { showError('Login expired. Please log in again.'); return null; }
+                if (x.status === 403) { showError('This account is not an admin.'); return null; }
+                return fetch(API + '/products').then(function (r) { return r.json(); });
+            }).then(function (products) {
+                if (!products) return;
+                var list = document.getElementById('list');
+                var info = document.getElementById('info');
+                list.textContent = '';
+                if (!products.length) { info.style.display = 'block'; info.textContent = 'No products yet. Add one above.'; return; }
+                info.style.display = 'none';
+                products.forEach(function (p) { list.appendChild(card(p)); });
+            }).catch(function () { showError('Cannot connect to the server. Is the backend running?'); });
+        }
+        load();
+    </script>
+</body>
+
+</html>

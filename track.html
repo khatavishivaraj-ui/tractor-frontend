@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track Order</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #eef2fb;
+      color: #14213d;
+    }
+
+    header {
+      background: #072a70;
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 24px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    main {
+      padding: 16px 16px 100px;
+    }
+
+    .box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid #d5dcec;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 17px;
+    }
+
+    #go {
+      width: 100%;
+      height: 48px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #d8202b;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #msg {
+      color: #c4161f;
+      margin: 10px 0 0;
+      min-height: 20px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      color: #8a94ad;
+    }
+
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #b8c1d9;
+      flex: none;
+    }
+
+    .step.done {
+      color: #14213d;
+      font-weight: 600;
+    }
+
+    .step.done .dot {
+      background: #0a3d9e;
+      border-color: #0a3d9e;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: #fff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #d5dcec;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #0a3d9e;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a href="home.html">&larr;</a>
+    <h1>Track order</h1>
+  </header>
+
+  <main>
+    <div class="box">
+      <label for="no">Order Number</label>
+      <input id="no" placeholder="e.g. SG-1024" autocomplete="off">
+      <button id="go" type="button">Track</button>
+      <p id="msg"></p>
+    </div>
+
+    <div class="box" id="steps">
+      <div class="step" data-s="Order received"><span class="dot"></span>Order received</div>
+      <div class="step" data-s="Tractor in garage"><span class="dot"></span>Tractor in garage</div>
+      <div class="step" data-s="Work in progress"><span class="dot"></span>Work in progress</div>
+      <div class="step" data-s="Ready for pickup"><span class="dot"></span>Ready for pickup</div>
+    </div>
+  </main>
+
+  <nav>
+    <a href="home.html">🏠<br>Home</a>
+    <a href="help.html">❔<br>Help</a>
+    <a href="cart.html">🛒<br>Cart</a>
+    <a href="track.html">📍<br>Track</a>
+    <a href="account.html">👤<br>Account</a>
+  </nav>
+
+  <script>
+    if (!localStorage.getItem('token')) location.href = 'index.html';
+
+    var ORDER = ['Order received', 'Tractor in garage', 'Work in progress', 'Ready for pickup'];
+
+    function paint(status) {
+      var idx = ORDER.indexOf(status);
+      document.querySelectorAll('.step').forEach(function (el, i) {
+        el.classList.toggle('done', i <= idx);
+      });
+    }
+
+    function track() {
+      var no = document.getElementById('no').value.trim().toUpperCase();
+      var msg = document.getElementById('msg');
+      msg.textContent = '';
+      paint('');
+      if (!no) { msg.textContent = 'Enter your order number.'; return; }
+
+      fetch('http://localhost:5000/api/orders/track/' + encodeURIComponent(no))
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) {
+          if (!x.ok) { msg.textContent = x.d.msg || 'Order not found.'; return; }
+          paint(x.d.status);
+          msg.style.color = '#0b7a3b';
+          msg.textContent = 'Status: ' + x.d.status;
+        })
+        .catch(function () {
+          msg.style.color = '#c4161f';
+          msg.textContent = 'Cannot connect to the server.';
+        });
+    }
+
+    document.getElementById('go').onclick = track;
+    document.getElementById('no').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') track();
+      var params = new URLSearchParams(location.search);
+      if (params.get('no')) {
+        document.getElementById('no').value = params.get('no');
+        track();
+      }
+    });
+  </script>
+</body>
+
+</html>
