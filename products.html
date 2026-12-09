@@ -345,7 +345,7 @@
             document.getElementById('info').textContent = svcCount ? '' : 'No services found for "' + q + '".';
             if (svcCount) document.getElementById('info').style.display = 'none';
         } else {
-            var url = 'http://localhost:5000/api/products?category=' + encodeURIComponent(category) +
+            var url = 'https://tractor-backend-wwb4.onrender.com/api/products?category=' + encodeURIComponent(category) +
                 '&q=' + encodeURIComponent(q);
 
             fetch(url)

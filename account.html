@@ -201,7 +201,7 @@
         };
 
         // Load my orders
-        fetch('http://localhost:5000/api/orders/mine', {
+        fetch('https://tractor-backend-wwb4.onrender.com/api/orders/mine', {
             headers: { 'Authorization': 'Bearer ' + token }
         })
             .then(function (r) {
@@ -262,7 +262,7 @@
             });
 
         // Show the Admin button only if the server says this user is an admin
-        fetch('http://localhost:5000/api/orders/all', {
+        fetch('https://tractor-backend-wwb4.onrender.com/api/users/admin', {
             headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
         }).then(function (r) {
             if (r.status === 200) document.getElementById('adminLink').style.display = 'block';

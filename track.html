@@ -180,7 +180,7 @@
       paint('');
       if (!no) { msg.textContent = 'Enter your order number.'; return; }
 
-      fetch('http://localhost:5000/api/orders/track/' + encodeURIComponent(no))
+      fetch('https://tractor-backend-wwb4.onrender.com/api/orders/track/' + encodeURIComponent(no))
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (x) {
           if (!x.ok) { msg.textContent = x.d.msg || 'Order not found.'; return; }
@@ -197,12 +197,14 @@
     document.getElementById('go').onclick = track;
     document.getElementById('no').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') track();
-      var params = new URLSearchParams(location.search);
-      if (params.get('no')) {
-        document.getElementById('no').value = params.get('no');
-        track();
-      }
     });
+
+    var params = new URLSearchParams(location.search);
+    if (params.get('no')) {
+      document.getElementById('no').value = params.get('no');
+      track();
+    }
+
   </script>
 </body>
 
